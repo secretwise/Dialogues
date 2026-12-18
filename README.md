@@ -54,7 +54,7 @@ Some dependencies use **[GitHub Gradle Registry](https://docs.github.com/en/pack
 
 ```shell
 # Cloning repository.
-$ git clone https://github.com/Grabsky/Dialogs.git
+$ git clone https://github.com/secretwise/Dialogs.git
 # Entering cloned repository.
 $ cd Dialogs
 # Compiling and building artifacts.

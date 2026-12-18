@@ -14,7 +14,7 @@ Plugin that grants you ability to create complex dialogs *(chains of elements)* 
 <br />
 
 ## Requirements
-Requires **Java 21** (or higher) and **Paper 1.20.1 #161** (or higher).
+Requires **Java 26** (or higher) and **Paper 26.3** (or higher).
 
 <br />
 

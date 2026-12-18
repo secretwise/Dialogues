@@ -1,11 +1,11 @@
 plugins {
     id("java-library")
     id("net.minecrell.plugin-yml.paper") version "0.6.0"
-    id("com.gradleup.shadow") version "8.3.5"
+    id("com.gradleup.shadow") version "9.3.0"
 }
 
 group = "cloud.grabsky"
-version = "1.21.4-${System.getenv("GITHUB_RUN_NUMBER") ?: "DEV"}"
+version = "26.3-${System.getenv("GITHUB_RUN_NUMBER") ?: "1"}"
 
 repositories {
     mavenLocal()
@@ -14,63 +14,42 @@ repositories {
     maven { url = "https://repo.papermc.io/repository/maven-public/" }
     // Repository for the PlaceholderAPI, API.
     maven { url = "https://repo.extendedclip.com/content/repositories/placeholderapi/" }
-    // Repository for the FancyAnalytics API.
-    maven { url = "https://repo.fancyplugins.de/releases" }
-    // Repository containing the 'bedrock' dependency.
-    maven { url = "https://maven.pkg.github.com/grabsky/bedrock"; fillCredentials(it) }
-    // Repository containing the 'configuration' dependency.
-    maven { url = "https://maven.pkg.github.com/grabsky/configuration"; fillCredentials(it) }
-    // Repository containing the 'commands' dependency.
-    maven { url = "https://maven.pkg.github.com/grabsky/commands"; fillCredentials(it) }
 }
 
 dependencies {
     // Lombok
-    compileOnly("org.projectlombok:lombok:1.18.36")
-    annotationProcessor("org.projectlombok:lombok:1.18.36")
+    compileOnly("org.projectlombok:lombok:1.18.40")
+    annotationProcessor("org.projectlombok:lombok:1.18.40")
     // Paper API
-    compileOnly("io.papermc.paper:paper-api:1.20.1-R0.1-SNAPSHOT")
-    // Plugin libraries, must be shaded.
-    implementation("cloud.grabsky:bedrock:1.20.1-47")
-    implementation("cloud.grabsky:commands:1.20.1-40")
-    implementation("cloud.grabsky:configuration-paper:1.20.1-42")
+    compileOnly("io.papermc.paper:paper-api:26.3.build.+")
+    // Shaded Grabsky libraries extracted from the original plugin JAR.
+    implementation(files("libs/grabsky-libs.jar"))
+    implementation("com.squareup.moshi:moshi:1.15.2")
     // Plugin dependencies, should be present in the classpath as required per 'paper-plugin.yml' file.
     compileOnly("me.clip:placeholderapi:2.11.6")
 }
 
+java {
+    toolchain {
+        languageVersion.set(JavaLanguageVersion.of(25))
+    }
+}
+
 tasks {
-    shadowJar { archiveFileName = "${rootProject.name}-${project.version}.jar" }
+    shadowJar {
+        archiveFileName = "${rootProject.name}-${project.version}.jar"
+    }
     compileJava {
-        options.fork = true
-        // Setting compatibility to Java 21.
-        sourceCompatibility = JavaVersion.VERSION_21
-        targetCompatibility = JavaVersion.VERSION_21
+        options.encoding = "UTF-8"
+        sourceCompatibility = JavaVersion.VERSION_25
+        targetCompatibility = JavaVersion.VERSION_25
     }
 }
 
 paper {
     main = "cloud.grabsky.dialogs.Dialogs"
-    apiVersion = "1.20"
+    apiVersion = "26.3"
     serverDependencies {
         "PlaceholderAPI" { load = "BEFORE"; required = false }
-    }
-}
-
-/* FOR GITHUB ACTIONS */
-
-tasks.register("release") {
-    print("${version.toString().split('-')[0]} #${System.getenv("GITHUB_RUN_NUMBER")}")
-}
-
-tasks.register("tag") {
-    print(version)
-}
-
-/* UTILITY METHODS */
-
-private final def fillCredentials(final MavenArtifactRepository repository) {
-    repository.credentials {
-        username = findProperty("gpr.actor") ?: System.getenv("GITHUB_ACTOR")
-        password = findProperty("gpr.token") ?: System.getenv("GITHUB_TOKEN")
     }
 }
